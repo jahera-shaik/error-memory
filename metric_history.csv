@@ -1,0 +1,4 @@
+session,hits,total,hit_rate_pct,reinforcements
+1,1,3,33,1
+2,2,3,67,2
+3,3,3,100,3
