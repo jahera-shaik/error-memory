@@ -1,20 +1,21 @@
 import os
-import asyncio
-import cognee
-from cognee import SearchType
 from mcp.server.fastmcp import FastMCP
 
-# Persist to the same in-project stores the rest of Error Memory uses.
 BASE = os.path.dirname(os.path.abspath(__file__))
-cognee.config.system_root_directory(os.path.join(BASE, ".cognee_system"))
-cognee.config.data_root_directory(os.path.join(BASE, ".data_storage"))
 
 mcp = FastMCP("error-memory")
+
+def _configure():
+    import cognee
+    cognee.config.system_root_directory(os.path.join(BASE, ".cognee_system"))
+    cognee.config.data_root_directory(os.path.join(BASE, ".data_storage"))
+    return cognee
 
 @mcp.tool()
 async def remember_error(trace: str) -> str:
     """Store a solved bug. Pass a trace with Error / Root cause / Fix so it
     becomes error->cause->fix nodes in the memory graph."""
+    cognee = _configure()
     await cognee.add(trace, node_set=["error_memory"])
     await cognee.cognify()
     return "Stored. The fix is now in Error Memory."
@@ -23,6 +24,8 @@ async def remember_error(trace: str) -> str:
 async def recall_fix(error: str) -> str:
     """Given a new error (any wording), traverse the graph and return the
     most relevant past fix and the reasoning behind it."""
+    cognee = _configure()
+    from cognee import SearchType
     question = (
         f"I hit this error:\n{error}\n\n"
         "Based on past errors, what is the most likely root cause and fix? "
